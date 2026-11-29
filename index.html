@@ -1,0 +1,716 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src https://api.github.com https://open.spotify.com; frame-src https://open.spotify.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0d0f14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Playlists">
+<title>Playlist Studio</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{
+  --bg:#0d0f14; --bg2:#13161d; --card:#181c25; --card2:#1f2430; --line:#2a303d;
+  --tx:#eef1f6; --tx2:#a3abba; --tx3:#6b7385;
+  --ok:#3ddc97; --ok-bg:rgba(61,220,151,.14); --no:#ff6b6b; --no-bg:rgba(255,107,107,.14);
+  --ac:#8b7bff; --ac2:#b3a8ff; --warn:#ffb648;
+  --melodic:#a78bfa; --feelgood:#fbbf24; --deep:#22d3ee;
+  --r:18px; --sh:0 8px 30px rgba(0,0,0,.35);
+  --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --bg:#f4f5f8; --bg2:#eceef3; --card:#ffffff; --card2:#f3f4f8; --line:#e1e4eb;
+    --tx:#141821; --tx2:#4f5767; --tx3:#8a91a0; --sh:0 6px 24px rgba(20,24,33,.08);
+    --ok:#119d66; --ok-bg:rgba(17,157,102,.12); --no:#e04848; --no-bg:rgba(224,72,72,.1);
+    --ac:#6d5dfc; --ac2:#5546e0; --melodic:#7c5cf0; --feelgood:#d99100; --deep:#0891b2;
+    color-scheme:light;
+  }
+}
+:root[data-theme="dark"]{color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx)}
+body{font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,sans-serif;min-height:100dvh;overscroll-behavior-y:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+a{color:var(--ac2);text-decoration:none}
+input{font:inherit;color:var(--tx);background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;width:100%;outline:none}
+input:focus{border-color:var(--ac)}
+.app{max-width:640px;margin:0 auto;padding:calc(var(--safe-t) + 12px) 16px calc(var(--safe-b) + 96px)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 18px}
+.top h1{font-size:28px;line-height:1.1;margin:0;letter-spacing:-.02em}
+.top .sub{color:var(--tx2);font-size:13px;margin-top:4px}
+.iconbtn{width:40px;height:40px;border-radius:12px;background:var(--card);display:grid;place-items:center;border:1px solid var(--line);flex:none}
+.iconbtn svg{width:20px;height:20px}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--tx2);font-weight:600;margin-bottom:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:22px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.stat b{display:block;font-size:22px;letter-spacing:-.02em}
+.stat span{color:var(--tx2);font-size:12px}
+.sec{font-size:13px;font-weight:700;color:var(--tx3);text-transform:uppercase;letter-spacing:.08em;margin:22px 4px 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px;box-shadow:var(--sh)}
+.plcard{display:block;position:relative;overflow:hidden;color:inherit}
+.plcard::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--c,var(--ac))}
+.plhead{display:flex;align-items:center;gap:12px}
+.dot{width:42px;height:42px;border-radius:12px;flex:none;display:grid;place-items:center;font-weight:800;color:#0d0f14;background:var(--c,var(--ac))}
+.pltitle{font-weight:700;font-size:16px;line-height:1.25}
+.meta{color:var(--tx2);font-size:13px}
+.bar{height:6px;border-radius:6px;background:var(--card2);overflow:hidden;margin:14px 0 8px;display:flex}
+.bar i{display:block;height:100%}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--card2);color:var(--tx2);white-space:nowrap}
+.pill.ok{background:var(--ok-bg);color:var(--ok)} .pill.no{background:var(--no-bg);color:var(--no)} .pill.ac{background:rgba(139,123,255,.16);color:var(--ac2)} .pill.warn{background:rgba(255,182,72,.15);color:var(--warn)}
+.empty{text-align:center;color:var(--tx2);padding:34px 16px}
+.empty svg{width:44px;height:44px;opacity:.5;margin-bottom:8px}
+/* Track cards */
+.track{position:relative;margin-bottom:10px;border-radius:var(--r);overflow:hidden;background:var(--bg2)}
+.track .bgok,.track .bgno{position:absolute;inset:0;display:flex;align-items:center;padding:0 22px;font-weight:800;opacity:0;transition:opacity .15s}
+.track .bgok{background:var(--ok-bg);color:var(--ok)} .track .bgno{background:var(--no-bg);color:var(--no);justify-content:flex-end}
+.tin{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;touch-action:pan-y;transition:transform .2s,border-color .2s,background .2s}
+.track.ok .tin{border-color:var(--ok);background:linear-gradient(0deg,var(--ok-bg),var(--ok-bg)),var(--card)}
+.track.no .tin{border-color:transparent;opacity:.55}
+.tmain{display:flex;gap:12px;align-items:center}
+.cover{width:64px;height:64px;border-radius:12px;flex:none;background:var(--card2) center/cover;position:relative;overflow:hidden;display:grid;place-items:center;font-weight:800;color:var(--tx3)}
+.cover button{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.22)}
+.cover .ini{opacity:.0}
+.cover:not([style*="url"]){background:linear-gradient(135deg,var(--card2),var(--line))}
+.cover button svg{width:26px;height:26px;color:#fff;filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))}
+.tinfo{flex:1;min-width:0}
+.tname{font-weight:700;line-height:1.25;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.tart{color:var(--tx2);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.treason{font-size:12px;color:var(--tx3);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acts{display:flex;flex-direction:column;gap:8px;flex:none}
+.act{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--card2);border:1px solid var(--line);transition:transform .1s}
+.act:active{transform:scale(.9)}
+.act svg{width:20px;height:20px}
+.act.yes.on{background:var(--ok);border-color:var(--ok);color:#06281a}
+.act.nope.on{background:var(--no);border-color:var(--no);color:#2b0808}
+.player{margin-top:10px;border-radius:12px;overflow:hidden;height:80px;background:var(--card2)}
+.player iframe{width:100%;height:80px;border:0;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px;display:inline-flex;gap:8px;align-items:center}
+.chip.on{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.list{list-style:none;margin:0;padding:0}
+.list li{padding:10px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.list li:first-child{border-top:0}
+.list .d{color:var(--tx3);font-size:12px;white-space:nowrap}
+details summary{cursor:pointer;list-style:none;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+details summary::-webkit-details-marker{display:none}
+details[open] summary{margin-bottom:8px}
+/* Sticky action bar */
+.dock{position:fixed;left:0;right:0;bottom:calc(var(--safe-b) + 74px);padding:0 16px;z-index:5;pointer-events:none}
+.dock .in{max-width:608px;margin:0 auto;display:flex;gap:10px;pointer-events:auto}
+.btn{flex:1;height:52px;border-radius:16px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--card2);border:1px solid var(--line)}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:#fff;box-shadow:0 10px 30px rgba(109,93,252,.4)}
+.btn.sm{height:44px;flex:none;padding:0 16px;font-size:14px}
+.btn:disabled{opacity:.5}
+.btn svg{width:20px;height:20px}
+/* Tab bar */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--line);padding-bottom:var(--safe-b)}
+.tabs .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);height:64px}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:600;color:var(--tx3);position:relative}
+.tab svg{width:23px;height:23px}
+.tab.on{color:var(--tx)}
+.tab .badge{position:absolute;top:8px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:var(--no);color:#fff;font-size:11px;display:grid;place-items:center;padding:0 5px}
+/* Sheet & toast */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:20;display:flex;align-items:flex-end;justify-content:center;animation:fade .15s}
+.sheet{background:var(--bg2);width:100%;max-width:640px;border-radius:24px 24px 0 0;padding:22px 18px calc(var(--safe-b) + 18px);animation:up .22s cubic-bezier(.2,.9,.3,1)}
+.sheet h3{margin:0 0 6px;font-size:20px}
+.sheet p{color:var(--tx2);margin:0 0 16px}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--safe-b) + 150px);background:var(--tx);color:var(--bg);padding:11px 18px;border-radius:14px;font-weight:600;z-index:30;box-shadow:var(--sh);max-width:calc(100% - 32px);text-align:center;animation:up .2s}
+@keyframes fade{from{opacity:0}} @keyframes up{from{transform:translate(var(--tx0,0),30px);opacity:0}}
+.toast{--tx0:-50%}
+.spin{width:22px;height:22px;border:3px solid var(--line);border-top-color:var(--ac);border-radius:50%;animation:rot .8s linear infinite;display:inline-block}
+@keyframes rot{to{transform:rotate(360deg)}}
+.skel{background:linear-gradient(90deg,var(--card) 0%,var(--card2) 50%,var(--card) 100%);background-size:200% 100%;animation:sk 1.2s infinite;border-radius:var(--r);height:120px;margin-bottom:12px}
+@keyframes sk{to{background-position:-200% 0}}
+.hero{padding:26px 4px 8px}
+.hero .logo{width:64px;height:64px;border-radius:18px;margin-bottom:18px}
+.hero h1{font-size:30px;letter-spacing:-.02em;margin:0 0 8px}
+.hero p{color:var(--tx2);margin:0 0 22px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0 0 18px}
+.steps li{counter-increment:s;position:relative;padding:0 0 14px 40px;color:var(--tx2)}
+.steps li::before{content:counter(s);position:absolute;left:0;top:-2px;width:28px;height:28px;border-radius:50%;background:var(--card2);color:var(--tx);display:grid;place-items:center;font-weight:700;font-size:13px}
+.steps b{color:var(--tx)}
+label.f{display:block;font-size:13px;font-weight:600;color:var(--tx2);margin:14px 0 6px}
+.err{color:var(--no);font-size:14px;margin-top:10px}
+.note{font-size:13px;color:var(--tx3);margin-top:10px}
+.embed{border-radius:14px;overflow:hidden;margin-top:12px}
+.embed iframe{width:100%;height:352px;border:0;display:block}
+.hint{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--tx2);background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:10px 12px;margin-bottom:14px}
+.hint svg{width:18px;height:18px;flex:none}
+@media (min-width:700px){.app{padding-top:28px}}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<nav class="tabs" id="tabs" hidden></nav>
+<div id="dock"></div>
+
+<script>
+"use strict";
+/* ============================================================ Icons */
+const I = {
+  inbox:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>',
+  list:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h13M3 12h9M3 18h7"/><circle cx="18" cy="16" r="3"/><path d="M21 16V5l-3 1"/></svg>',
+  clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+  play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z"/></svg>',
+  stop:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',
+  left:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>',
+  refresh:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>',
+  send:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>',
+  ext:'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>',
+  swipe:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8l4 4-4 4M6 8l-4 4 4 4M2 12h20"/></svg>',
+  done:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg>',
+};
+
+/* ============================================================ State */
+const LS = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} },
+  del(k){ try{ localStorage.removeItem(k); }catch(e){} },
+};
+const S = {
+  token: LS.get("pb_token", ""),
+  repo: LS.get("pb_repo", "ConsciousAudio/playlist-bot"),
+  demo: LS.get("pb_demo", false),
+  loaded: false, loading: false, error: "",
+  playlists: [], open: [], closed: [], states: {},
+  covers: LS.get("pb_covers", {}),
+  playing: null, polling: {},
+};
+const COLORS = { melodic: "var(--melodic)", feelgood: "var(--feelgood)", deep: "var(--deep)" };
+const ACC_NAMES = { cloudya: "Cloudya", nuro: "Nuro" };
+
+/* ============================================================ Helpers */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+const trackId = uri => String(uri).split(":").pop().replace(/[^A-Za-z0-9]/g, "");
+const fmtDate = d => new Date(d).toLocaleDateString("de-DE", { day: "numeric", month: "short" });
+const fmtDT = d => new Date(d).toLocaleString("de-DE", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const initials = s => String(s).replace(/[^\p{L}\p{N} ]/gu, "").split(" ").filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase() || "♪";
+function toast(msg, ms = 2600){
+  const t = document.createElement("div"); t.className = "toast"; t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), ms);
+}
+function kw(d = new Date()){
+  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day);
+  return Math.ceil(((t - Date.UTC(t.getUTCFullYear(), 0, 1)) / 864e5 + 1) / 7);
+}
+function nextFriday(){
+  const d = new Date(); const add = (5 - d.getDay() + 7) % 7;
+  d.setDate(d.getDate() + add); d.setHours(10, 0, 0, 0);
+  if (d < new Date()) d.setDate(d.getDate() + 7);
+  return d;
+}
+
+/* ============================================================ GitHub API */
+async function gh(path, { method = "GET", body, raw = false, allow404 = false } = {}){
+  const headers = {
+    Authorization: "Bearer " + S.token,
+    Accept: raw ? "application/vnd.github.raw+json" : "application/vnd.github+json",
+    "X-GitHub-Api-Version": "2022-11-28",
+  };
+  if (body) headers["Content-Type"] = "application/json";
+  const r = await fetch("https://api.github.com/repos/" + S.repo + path, {
+    method, headers, body: body ? JSON.stringify(body) : undefined, cache: "no-store",
+  });
+  if (allow404 && r.status === 404) return null;
+  if (!r.ok){
+    let msg = "GitHub-Fehler " + r.status;
+    if (r.status === 401) msg = "Zugangsschlüssel ungültig oder abgelaufen.";
+    else if (r.status === 403) msg = "Keine Berechtigung. Prüfe die Rechte des Zugangsschlüssels (Issues: Lesen & Schreiben, Contents: Lesen).";
+    else if (r.status === 404) msg = "Repo nicht gefunden oder Schlüssel hat keinen Zugriff darauf.";
+    throw new Error(msg);
+  }
+  if (r.status === 204) return null;
+  return raw ? r.text() : r.json();
+}
+
+/* ============================================================ Parsing */
+function parseConfig(text){
+  const out = []; let cur = null, inPl = false;
+  for (const raw of String(text).split("\n")){
+    const line = raw.replace(/\s+#.*$/, "");
+    if (/^playlists\s*:/.test(line)){ inPl = true; continue; }
+    if (inPl && /^\S/.test(line) && line.trim()) inPl = false;
+    if (!inPl) continue;
+    let m = line.match(/^\s*-\s*key\s*:\s*(.+)$/);
+    if (m){ cur = { key: m[1].trim() }; out.push(cur); continue; }
+    m = line.match(/^\s{2,6}(name|id|account|target_size|mode)\s*:\s*(.+)$/);
+    if (cur && m) cur[m[1]] = m[2].trim().replace(/^["']|["']$/g, "");
+    m = line.match(/^\s{2,6}tags\s*:\s*\[(.*)\]/);
+    if (cur && m) cur.tags = m[1].split(",").map(s => s.trim()).filter(Boolean);
+  }
+  return out;
+}
+const TRACK_RE = /^\s*[-*]\s*\[( |x|X)\]\s*\*\*(.+?)\*\*\s*[–-]\s*(.+?)\s*·\s*\[anhören\]\(([^)]+)\)\s*·\s*(.*?)\s*·\s*Score\s*([-\d.,]+)\s*<!--\s*uri:(\S+)\s*-->/;
+const ARTIST_RE = /^\s*[-*]\s*\[( |x|X)\]\s*\[([^\]]+)\]\(([^)]+)\)\s*<!--\s*artist:(\S+)\s*-->/;
+function parseIssue(issue){
+  const body = issue.body || "";
+  const key = (body.match(/<!--\s*playlist:(\S+)\s*-->/) || [])[1];
+  const size = body.match(/aktuell\s+(\d+)\s+Songs,\s*Ziel\s+(\d+)/);
+  const tracks = [], artists = [], removals = []; let sec = "";
+  for (const line of body.split("\n")){
+    if (/^###/.test(line)){ sec = /raus/i.test(line) ? "rm" : /Künstler/i.test(line) ? "art" : "tr"; continue; }
+    let m = line.match(TRACK_RE);
+    if (m){ tracks.push({ checked: m[1] !== " ", name: m[2], artists: m[3], url: m[4], reason: m[5], score: m[6], uri: m[7] }); continue; }
+    m = line.match(ARTIST_RE);
+    if (m){ artists.push({ checked: m[1] !== " ", name: m[2], url: m[3], id: m[4] }); continue; }
+    if (sec === "rm"){
+      m = line.match(/^\s*-\s*(.+?)\s*\(seit\s*([\d-]+)\)/);
+      if (m) removals.push({ name: m[1], since: m[2] });
+    }
+  }
+  return { number: issue.number, title: issue.title, url: issue.html_url, created: issue.created_at, closed: issue.closed_at,
+           state: issue.state, reason: issue.state_reason, key, size: size ? +size[1] : null, target: size ? +size[2] : null,
+           tracks, artists, removals };
+}
+function setBox(body, marker, on){
+  return body.split("\n").map(l => l.includes(marker) ? l.replace(/^(\s*[-*]\s*)\[( |x|X)\]/, `$1[${on ? "x" : " "}]`) : l).join("\n");
+}
+
+/* ============================================================ Decisions (local draft) */
+const decKey = n => `pb_dec_${S.repo}_${n}`;
+function getDec(iss){
+  let d = LS.get(decKey(iss.number), null);
+  if (!d){
+    d = { t: {}, a: {} };
+    iss.tracks.forEach(t => { if (t.checked) d.t[t.uri] = true; });
+    iss.artists.forEach(a => { if (a.checked) d.a[a.id] = true; });
+  }
+  return d;
+}
+const saveDec = (n, d) => LS.set(decKey(n), d);
+function decStats(iss){
+  const d = getDec(iss); let yes = 0, no = 0;
+  iss.tracks.forEach(t => { if (d.t[t.uri] === true) yes++; else if (d.t[t.uri] === false) no++; });
+  return { yes, no, open: iss.tracks.length - yes - no, total: iss.tracks.length };
+}
+
+/* ============================================================ Loading */
+async function load(force){
+  if (S.loading) return; S.loading = true; S.error = ""; if (force) render();
+  try{
+    if (S.demo){ Object.assign(S, demoData()); }
+    else{
+      const [cfgText, open, closed] = await Promise.all([
+        gh("/contents/config.yaml", { raw: true, allow404: true }),
+        gh("/issues?labels=playlist-bot&state=open&per_page=30"),
+        gh("/issues?labels=playlist-bot&state=closed&per_page=40&sort=updated"),
+      ]);
+      S.playlists = cfgText ? parseConfig(cfgText) : [];
+      S.open = open.filter(i => !i.pull_request).map(parseIssue).filter(i => i.key);
+      S.closed = closed.filter(i => !i.pull_request).map(parseIssue).filter(i => i.key);
+      const st = await Promise.all(S.playlists.map(p => gh(`/contents/state/${encodeURIComponent(p.key)}.json`, { raw: true, allow404: true }).catch(() => null)));
+      S.states = {}; S.playlists.forEach((p, i) => { try{ S.states[p.key] = st[i] ? JSON.parse(st[i]) : {}; }catch(e){ S.states[p.key] = {}; } });
+    }
+    S.loaded = true;
+  }catch(e){ S.error = e.message || String(e); }
+  S.loading = false; render(); fetchCovers();
+}
+
+/* Cover-Bilder über Spotify oEmbed (öffentlich, ohne Login) */
+let coverBusy = false;
+async function fetchCovers(){
+  if (coverBusy || S.demo) return; coverBusy = true;
+  const ids = [...new Set(S.open.flatMap(i => i.tracks.map(t => trackId(t.uri))))].filter(id => !(id in S.covers));
+  for (const id of ids){
+    try{
+      const r = await fetch("https://open.spotify.com/oembed?url=" + encodeURIComponent("https://open.spotify.com/track/" + id));
+      S.covers[id] = r.ok ? ((await r.json()).thumbnail_url || "") : "";
+    }catch(e){ S.covers[id] = ""; }
+    const el = document.querySelectorAll(`[data-cover="${id}"]`);
+    el.forEach(c => { if (S.covers[id]){ c.style.backgroundImage = `url("${S.covers[id]}")`; c.querySelector(".ini")?.remove(); } });
+  }
+  const keys = Object.keys(S.covers); if (keys.length > 400) keys.slice(0, keys.length - 400).forEach(k => delete S.covers[k]);
+  LS.set("pb_covers", S.covers); coverBusy = false;
+}
+
+/* ============================================================ Router */
+const route = () => (location.hash.slice(1) || "/").split("/").filter(Boolean);
+window.addEventListener("hashchange", () => { S.playing = null; render(); window.scrollTo(0, 0); });
+
+function render(){
+  const app = $("#app"), tabs = $("#tabs"), dock = $("#dock");
+  dock.innerHTML = "";
+  if (!S.token && !S.demo){ tabs.hidden = true; app.innerHTML = viewSetup(); bindSetup(); return; }
+  tabs.hidden = false;
+  const [r0, r1] = route();
+  const active = r0 === "review" ? "" : (r0 || "");
+  const openCount = S.open.reduce((n, i) => n + (S.polling[i.number] ? 0 : 1), 0);
+  tabs.innerHTML = `<div class="in">${[
+    ["", "Freigaben", I.inbox, openCount],
+    ["playlists", "Playlists", I.list],
+    ["verlauf", "Verlauf", I.clock],
+    ["settings", "Einstellungen", I.gear],
+  ].map(([h, l, ic, b]) => `<a class="tab ${active === h || (r0 === "review" && h === "") ? "on" : ""}" href="#/${h}">${ic}${b ? `<span class="badge">${b}</span>` : ""}<span>${l}</span></a>`).join("")}</div>`;
+  if (!S.loaded && !S.error){ app.innerHTML = `<div class="top"><div><h1>Lädt …</h1></div></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>`; return; }
+  let html = "";
+  if (r0 === "review") html = viewReview(+r1);
+  else if (r0 === "playlists") html = viewPlaylists();
+  else if (r0 === "verlauf") html = viewHistory();
+  else if (r0 === "settings") html = viewSettings();
+  else html = viewInbox();
+  if (S.error) html = `<div class="card" style="border-color:var(--no)"><b>Laden fehlgeschlagen</b><div class="meta">${esc(S.error)}</div><div style="margin-top:12px"><button class="btn sm" data-act="reload">Erneut versuchen</button> <a class="btn sm" href="#/settings" style="display:inline-flex">Einstellungen</a></div></div>` + html;
+  app.innerHTML = html;
+  if (r0 === "review") bindReview(+r1);
+  if (r0 === "settings") bindSettings();
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  if (b.dataset.act === "reload") load(true);
+});
+
+/* ============================================================ Views */
+function plOf(key){ return S.playlists.find(p => p.key === key) || { key, name: key }; }
+function header(title, sub, right = ""){
+  return `<div class="top"><div><h1>${title}</h1>${sub ? `<div class="sub">${sub}</div>` : ""}</div>${right}</div>`;
+}
+const refreshBtn = () => `<button class="iconbtn" data-act="reload" aria-label="Aktualisieren">${S.loading ? '<span class="spin"></span>' : I.refresh}</button>`;
+
+function viewInbox(){
+  const tot = S.open.reduce((a, i) => { const s = decStats(i); a.t += s.total; a.d += s.yes + s.no; return a; }, { t: 0, d: 0 });
+  const approved = S.closed.filter(i => i.reason === "completed").length;
+  let h = header("Freigaben", `KW ${kw()} · ${S.demo ? "Demo-Modus" : esc(S.repo.split("/")[1])}`, refreshBtn());
+  h += `<div class="grid3">
+    <div class="stat"><b>${S.open.length}</b><span>offen</span></div>
+    <div class="stat"><b>${tot.t - tot.d}</b><span>Songs zu prüfen</span></div>
+    <div class="stat"><b>${approved}</b><span>freigegeben</span></div></div>`;
+  if (!S.open.length){
+    h += `<div class="card empty">${I.done}<div style="font-weight:700;color:var(--tx)">Alles erledigt</div>
+      <div>Neue Vorschläge kommen ${esc(fmtDT(nextFriday()))} Uhr.</div></div>`;
+  } else {
+    h += `<div class="sec">Diese Woche</div>`;
+    for (const iss of S.open){
+      const pl = plOf(iss.key), s = decStats(iss), busy = S.polling[iss.number];
+      const pct = n => s.total ? (n / s.total * 100) : 0;
+      h += `<a class="card plcard" href="#/review/${iss.number}" style="--c:${COLORS[iss.key] || "var(--ac)"}">
+        <div class="plhead"><div class="dot">${esc(initials(pl.name))}</div>
+          <div style="flex:1;min-width:0"><div class="pltitle">${esc(pl.name)}</div>
+          <div class="meta">${esc(ACC_NAMES[pl.account] || pl.account || "")}${iss.size != null ? ` · ${iss.size}/${iss.target} Songs` : ""} · seit ${esc(fmtDate(iss.created))}</div></div>
+          ${busy ? '<span class="pill ac"><span class="spin" style="width:12px;height:12px;border-width:2px"></span> Bot arbeitet</span>' : s.open ? `<span class="pill warn">${s.open} offen</span>` : '<span class="pill ok">bereit</span>'}
+        </div>
+        <div class="bar"><i style="width:${pct(s.yes)}%;background:var(--ok)"></i><i style="width:${pct(s.no)}%;background:var(--no)"></i></div>
+        <div class="row meta"><span>${s.yes} angenommen · ${s.no} abgelehnt</span><span>${s.total} Vorschläge${iss.artists.length ? ` + ${iss.artists.length} Künstler` : ""}</span></div>
+      </a>`;
+    }
+  }
+  return h;
+}
+
+function viewReview(n){
+  const iss = S.open.find(i => i.number === n);
+  if (!iss) return `<a class="back" href="#/">${I.left} Freigaben</a><div class="card empty">Dieser Vorschlag ist nicht mehr offen.<br><a href="#/verlauf">Zum Verlauf</a></div>`;
+  const pl = plOf(iss.key), d = getDec(iss), s = decStats(iss);
+  let h = `<a class="back" href="#/">${I.left} Freigaben</a>`;
+  h += header(esc(pl.name), `${esc(iss.title.replace(/:.*$/, ""))}${iss.size != null ? ` · aktuell ${iss.size} von ${iss.target} Songs` : ""}`,
+    `<a class="iconbtn" href="${esc(iss.url)}" target="_blank" rel="noopener" aria-label="Auf GitHub öffnen">${I.ext}</a>`);
+  if (!LS.get("pb_hint_swipe", false)) h += `<div class="hint">${I.swipe}<span>Nach rechts wischen = rein, nach links = raus. Cover antippen für die Hörprobe.</span></div>`;
+  h += `<div class="sec" id="trsec">Songvorschläge · ${s.yes}/${s.total} angenommen</div>`;
+  if (!iss.tracks.length) h += `<div class="card empty">Diese Woche keine passenden Kandidaten.</div>`;
+  for (const t of iss.tracks){
+    const id = trackId(t.uri), v = d.t[t.uri], cov = S.covers[id];
+    h += `<div class="track ${v === true ? "ok" : v === false ? "no" : ""}" data-uri="${esc(t.uri)}">
+      <div class="bgok">${I.check}&nbsp; Rein</div><div class="bgno">Raus &nbsp;${I.x}</div>
+      <div class="tin"><div class="tmain">
+        <div class="cover" data-cover="${id}" style="${cov ? `background-image:url(&quot;${esc(cov)}&quot;)` : ""}">${cov ? "" : `<span class="ini">${esc(initials(t.name))}</span>`}
+          <button data-play="${id}" aria-label="Hörprobe">${S.playing === id ? I.stop : I.play}</button></div>
+        <div class="tinfo"><div class="tname">${esc(t.name)}</div><div class="tart">${esc(t.artists)}</div>
+          <div class="treason">${esc(t.reason)}${t.score ? ` · Score ${esc(t.score)}` : ""}</div></div>
+        <div class="acts"><button class="act yes ${v === true ? "on" : ""}" data-v="1" aria-label="Annehmen">${I.check}</button>
+          <button class="act nope ${v === false ? "on" : ""}" data-v="0" aria-label="Ablehnen">${I.x}</button></div>
+      </div>${S.playing === id ? `<div class="player"><iframe src="https://open.spotify.com/embed/track/${id}?utm_source=generator" allow="autoplay; clipboard-write; encrypted-media; fullscreen" loading="lazy" title="Hörprobe"></iframe></div>` : ""}
+      </div></div>`;
+  }
+  if (iss.artists.length){
+    h += `<div class="sec">Neue Künstler beobachten</div><div class="card"><div class="meta" style="margin-bottom:12px">Ausgewählte Künstler landen auf der Beobachtungsliste, ihre neuen Releases werden künftig vorgeschlagen.</div><div class="chips">`;
+    for (const a of iss.artists) h += `<button class="chip ${d.a[a.id] ? "on" : ""}" data-artist="${esc(a.id)}">${d.a[a.id] ? I.check.replace('<svg', '<svg width="14" height="14"') : ""}${esc(a.name)}</button>`;
+    h += `</div></div>`;
+  }
+  if (iss.removals.length){
+    h += `<div class="card"><details><summary><span>Fliegt bei voller Freigabe raus</span><span class="pill no">${iss.removals.length}</span></summary>
+      <ul class="list">${iss.removals.map(r => `<li><span>${esc(r.name)}</span><span class="d">seit ${esc(fmtDate(r.since))}</span></li>`).join("")}</ul>
+      <div class="note">Älteste fremde Songs zuerst. Es fliegen nur so viele raus, wie nötig, um die Zielgröße zu halten.</div></details></div>`;
+  }
+  h += `<div style="height:70px"></div>`;
+  return h;
+}
+
+function bindReview(n){
+  const iss = S.open.find(i => i.number === n); if (!iss) return;
+  const busy = S.polling[n];
+  const rerender = () => { const y = window.scrollY; render(); window.scrollTo(0, y); };
+  const drawDock = () => {
+    const s = decStats(iss);
+    $("#dock").innerHTML = `<div class="dock"><div class="in">
+      ${s.open && !busy ? `<button class="btn" id="rejRest" style="flex:.8">Rest ablehnen</button>` : ""}
+      <button class="btn pri" id="approve" ${busy ? "disabled" : ""}>${busy ? '<span class="spin" style="border-top-color:#fff"></span> Bot arbeitet …' : `${I.send} Freigeben (${s.yes})`}</button></div></div>`;
+    const rr = $("#rejRest"); if (rr) rr.onclick = () => {
+      const d = getDec(iss); iss.tracks.forEach(t => { if (d.t[t.uri] === undefined) d.t[t.uri] = false; }); saveDec(n, d); rerender();
+    };
+    $("#approve").onclick = () => confirmApprove(iss);
+    const sec = $("#trsec"); if (sec) sec.textContent = `Songvorschläge · ${s.yes}/${s.total} angenommen`;
+  };
+  drawDock();
+  const setT = (uri, v) => {
+    if (busy) return;
+    const d = getDec(iss); if (d.t[uri] === v) delete d.t[uri]; else d.t[uri] = v; saveDec(n, d);
+    LS.set("pb_hint_swipe", true);
+    const el = [...document.querySelectorAll(".track")].find(x => x.dataset.uri === uri), nv = d.t[uri];
+    el.classList.toggle("ok", nv === true); el.classList.toggle("no", nv === false);
+    el.querySelector(".act.yes").classList.toggle("on", nv === true); el.querySelector(".act.nope").classList.toggle("on", nv === false);
+    drawDock();
+  };
+  document.querySelectorAll(".track").forEach(el => {
+    const uri = el.dataset.uri, tin = el.querySelector(".tin");
+    el.querySelectorAll(".act").forEach(b => b.onclick = () => setT(uri, b.dataset.v === "1"));
+    el.querySelector("[data-play]").onclick = ev => {
+      ev.stopPropagation(); const id = ev.currentTarget.dataset.play;
+      S.playing = S.playing === id ? null : id; rerender();
+    };
+    let x0 = null, y0 = 0, dx = 0, lock = null;
+    tin.addEventListener("pointerdown", e => { if (e.target.closest("button,iframe")) return; x0 = e.clientX; y0 = e.clientY; dx = 0; lock = null; });
+    tin.addEventListener("pointermove", e => {
+      if (x0 == null) return; dx = e.clientX - x0; const dy = e.clientY - y0;
+      if (lock == null && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) lock = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+      if (lock !== "x") return;
+      tin.style.transition = "none"; tin.style.transform = `translateX(${dx}px)`;
+      el.querySelector(".bgok").style.opacity = dx > 0 ? Math.min(1, dx / 90) : 0;
+      el.querySelector(".bgno").style.opacity = dx < 0 ? Math.min(1, -dx / 90) : 0;
+    });
+    const end = () => {
+      if (x0 == null) return; x0 = null; tin.style.transition = ""; tin.style.transform = "";
+      el.querySelector(".bgok").style.opacity = 0; el.querySelector(".bgno").style.opacity = 0;
+      if (lock === "x" && Math.abs(dx) > 90){ if (navigator.vibrate) navigator.vibrate(12); setT(uri, dx > 0); }
+    };
+    tin.addEventListener("pointerup", end); tin.addEventListener("pointercancel", end); tin.addEventListener("pointerleave", end);
+  });
+  document.querySelectorAll("[data-artist]").forEach(b => b.onclick = () => {
+    const d = getDec(iss), id = b.dataset.artist; if (d.a[id]) delete d.a[id]; else d.a[id] = true; saveDec(n, d);
+    rerender();
+  });
+}
+
+function confirmApprove(iss){
+  const s = decStats(iss), d = getDec(iss);
+  const arts = iss.artists.filter(a => d.a[a.id]).length;
+  const sc = document.createElement("div"); sc.className = "scrim";
+  sc.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">
+    <h3>Freigeben?</h3>
+    <p>Der Bot fügt die angenommenen Songs ab Platz 4 in „${esc(plOf(iss.key).name)}“ ein. Nicht angenommene Songs gelten als abgelehnt und kommen nicht wieder.</p>
+    <div class="sum"><div class="stat"><b style="color:var(--ok)">${s.yes}</b><span>rein</span></div>
+      <div class="stat"><b style="color:var(--no)">${s.no + s.open}</b><span>abgelehnt</span></div>
+      <div class="stat"><b>${arts}</b><span>Künstler neu</span></div></div>
+    <div style="display:flex;gap:10px"><button class="btn" id="cx">Abbrechen</button><button class="btn pri" id="go">${I.send} Jetzt freigeben</button></div>
+  </div>`;
+  document.body.appendChild(sc);
+  sc.onclick = e => { if (e.target === sc) sc.remove(); };
+  sc.querySelector("#cx").onclick = () => sc.remove();
+  sc.querySelector("#go").onclick = async ev => {
+    ev.currentTarget.disabled = true; ev.currentTarget.innerHTML = '<span class="spin" style="border-top-color:#fff"></span> Sende …';
+    try{ await approve(iss); sc.remove(); }
+    catch(e){ sc.remove(); toast(e.message || "Fehler beim Freigeben", 4000); }
+  };
+}
+
+async function approve(iss){
+  const d = getDec(iss);
+  if (S.demo){
+    S.polling[iss.number] = true; render(); toast("Freigabe gesendet (Demo)");
+    setTimeout(() => { delete S.polling[iss.number]; S.open = S.open.filter(i => i !== iss); iss.state = "closed"; iss.reason = "completed"; iss.closed = new Date().toISOString();
+      iss.result = `Erledigt: ${decStats(iss).yes} Songs hinzugefügt (Demo).`; S.closed.unshift(iss); render(); toast("Bot fertig: Playlist aktualisiert"); }, 3500);
+    return;
+  }
+  const fresh = await gh(`/issues/${iss.number}`);
+  if (fresh.state !== "open") throw new Error("Dieser Vorschlag ist schon geschlossen.");
+  let body = fresh.body || "";
+  iss.tracks.forEach(t => { body = setBox(body, `uri:${t.uri}`, d.t[t.uri] === true); });
+  iss.artists.forEach(a => { body = setBox(body, `artist:${a.id}`, !!d.a[a.id]); });
+  await gh(`/issues/${iss.number}`, { method: "PATCH", body: { body } });
+  await gh(`/issues/${iss.number}/comments`, { method: "POST", body: { body: "/freigeben" } });
+  toast("Freigabe gesendet. Der Bot braucht ca. 1 Minute.", 3500);
+  S.polling[iss.number] = Date.now(); render(); poll(iss.number);
+}
+async function poll(n){
+  if (!S.polling[n]) return;
+  if (Date.now() - S.polling[n] > 5 * 60e3){ delete S.polling[n]; render(); toast("Der Bot antwortet nicht. Prüfe Actions auf GitHub.", 5000); return; }
+  try{
+    const i = await gh(`/issues/${n}`);
+    if (i.state === "closed"){
+      delete S.polling[n]; LS.del(decKey(n));
+      const c = await gh(`/issues/${n}/comments?per_page=100`).catch(() => []);
+      const last = [...c].reverse().find(x => /^Erledigt/.test(x.body || ""));
+      toast(last ? last.body.split("\n")[0].replace(/\*\*/g, "") : "Bot fertig: Playlist aktualisiert", 5000);
+      await load(); return;
+    }
+  }catch(e){}
+  setTimeout(() => poll(n), 8000);
+}
+
+function viewPlaylists(){
+  let h = header("Playlists", `${S.playlists.length} Playlists · Bot läuft freitags 10:00`, refreshBtn());
+  if (!S.playlists.length) return h + `<div class="card empty">Keine Playlists in config.yaml gefunden.</div>`;
+  for (const p of S.playlists){
+    const st = S.states[p.key] || {}, hist = st.history || [];
+    const last = hist[hist.length - 1];
+    const lastIss = [...S.open, ...S.closed].filter(i => i.key === p.key && i.size != null).sort((a, b) => new Date(b.created) - new Date(a.created))[0];
+    const added = hist.reduce((n, x) => n + (x.added || []).length, 0);
+    const size = lastIss ? lastIss.size : null, target = +p.target_size || (lastIss && lastIss.target) || 50;
+    const pct = size != null ? Math.min(100, size / target * 100) : 0;
+    const openIss = S.open.find(i => i.key === p.key);
+    h += `<div class="card plcard" style="--c:${COLORS[p.key] || "var(--ac)"}">
+      <div class="plhead"><div class="dot">${esc(initials(p.name))}</div>
+        <div style="flex:1;min-width:0"><div class="pltitle">${esc(p.name)}</div>
+        <div class="meta">${esc(ACC_NAMES[p.account] || p.account || "")} · ${p.mode === "classics" ? "Neu + Klassiker" : "Neuerscheinungen"}</div></div>
+        ${openIss ? `<a class="pill warn" href="#/review/${openIss.number}">Freigabe offen</a>` : '<span class="pill ok">aktuell</span>'}</div>
+      <div class="bar"><i style="width:${pct}%;background:var(--c)"></i></div>
+      <div class="row meta"><span>${size != null ? `${size} von ${target} Songs` : `Ziel ${target} Songs`}</span><span>${last ? `zuletzt ${esc(fmtDate(last.date))}` : "noch keine Freigabe"}</span></div>
+      <div class="grid3" style="margin:14px 0 0">
+        <div class="stat"><b>${added}</b><span>vom Bot hinzugefügt</span></div>
+        <div class="stat"><b>${Object.keys(st.watch || {}).length}</b><span>Künstler beobachtet</span></div>
+        <div class="stat"><b>${(st.rejected || []).length}</b><span>abgelehnt</span></div></div>
+      ${p.tags ? `<div class="chips" style="margin-top:12px;gap:6px">${p.tags.map(t => `<span class="pill">${esc(t)}</span>`).join("")}</div>` : ""}
+      ${p.id ? `<details style="margin-top:14px"><summary><span>Playlist anhören</span><a class="pill ac" href="https://open.spotify.com/playlist/${esc(p.id)}" target="_blank" rel="noopener">In Spotify öffnen ${I.ext}</a></summary>
+        <div class="embed" data-embed="${esc(p.id)}"></div></details>` : ""}
+    </div>`;
+  }
+  setTimeout(() => document.querySelectorAll("[data-embed]").forEach(el => {
+    el.closest("details").addEventListener("toggle", ev => {
+      if (ev.target.open && !el.firstChild) el.innerHTML = `<iframe src="https://open.spotify.com/embed/playlist/${el.dataset.embed}?utm_source=generator" allow="autoplay; clipboard-write; encrypted-media; fullscreen" loading="lazy" title="Playlist"></iframe>`;
+    });
+  }), 0);
+  return h;
+}
+
+function viewHistory(){
+  let h = header("Verlauf", "Freigaben und verfallene Vorschläge", refreshBtn());
+  const items = [...S.closed].sort((a, b) => new Date(b.closed) - new Date(a.closed));
+  if (!items.length) return h + `<div class="card empty">${I.clock}<div>Noch kein Verlauf.</div></div>`;
+  const hist = {}; Object.entries(S.states).forEach(([k, st]) => (st.history || []).forEach(x => hist[x.issue] = x));
+  h += `<div class="card" style="padding:6px 16px"><ul class="list">`;
+  for (const i of items){
+    const pl = plOf(i.key), x = hist[i.number], ok = i.reason === "completed";
+    h += `<li><div style="min-width:0"><div style="font-weight:600;display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:50%;background:${COLORS[i.key] || "var(--ac)"};flex:none"></span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(pl.name)}</span></div>
+      <div class="meta">${esc(i.title.replace(/:.*$/, ""))}${x ? ` · +${(x.added || []).length} / −${(x.removed || []).length}` : i.result ? ` · ${esc(i.result)}` : ""}</div></div>
+      <div style="text-align:right;flex:none"><span class="pill ${ok ? "ok" : ""}">${ok ? "freigegeben" : "verfallen"}</span><div class="d" style="margin-top:4px"><a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(fmtDate(i.closed))}</a></div></div></li>`;
+  }
+  return h + `</ul></div>`;
+}
+
+function viewSettings(){
+  let h = header("Einstellungen", "");
+  h += `<div class="card"><div class="row"><div><b>Verbunden mit</b><div class="meta">${S.demo ? "Demo-Daten" : esc(S.repo)}</div></div>
+    <span class="pill ${S.error ? "no" : "ok"}">${S.error ? "Fehler" : "OK"}</span></div>
+    <label class="f" for="repo">Bot-Repo</label><input id="repo" value="${esc(S.repo)}" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <label class="f" for="tok">Neuer Zugangsschlüssel (optional)</label><input id="tok" type="password" placeholder="github_pat_…" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div style="display:flex;gap:10px;margin-top:14px"><button class="btn sm pri" id="save">Speichern</button></div>
+    <div class="err" id="serr"></div></div>`;
+  h += `<div class="card"><b>Sicherheit</b><div class="meta" style="margin-top:6px">Der Schlüssel liegt nur auf diesem Gerät und geht ausschließlich an api.github.com. Er darf nur das Bot-Repo lesen und Issues schreiben. Bei Verlust des Handys auf GitHub widerrufen.</div>
+    <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap"><a class="btn sm" href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">Schlüssel verwalten ${I.ext}</a>
+    <button class="btn sm" id="logout" style="color:var(--no)">Abmelden</button></div></div>`;
+  h += `<div class="card"><b>Notfall</b><div class="meta" style="margin-top:6px">Letzte Freigabe rückgängig machen: auf GitHub unter Actions → Rollback.</div>
+    <div style="margin-top:12px"><a class="btn sm" href="https://github.com/${esc(S.repo)}/actions" target="_blank" rel="noopener">Actions öffnen ${I.ext}</a></div></div>`;
+  h += `<div class="note" style="text-align:center">Playlist Studio · Gin N Soda</div>`;
+  return h;
+}
+function bindSettings(){
+  $("#save").onclick = async () => {
+    const repo = $("#repo").value.trim(), tok = $("#tok").value.trim();
+    if (!/^[\w.-]+\/[\w.-]+$/.test(repo)){ $("#serr").textContent = "Format: Besitzer/Repo"; return; }
+    const old = { token: S.token, repo: S.repo };
+    S.repo = repo; if (tok) S.token = tok; S.demo = false;
+    try{ await gh(""); LS.set("pb_repo", S.repo); LS.set("pb_token", S.token); LS.set("pb_demo", false); toast("Gespeichert"); load(true); }
+    catch(e){ Object.assign(S, old); $("#serr").textContent = e.message; }
+  };
+  $("#logout").onclick = () => { ["pb_token", "pb_demo"].forEach(LS.del); S.token = ""; S.demo = false; S.loaded = false; location.hash = "#/"; render(); };
+}
+
+function viewSetup(){
+  const tokUrl = "https://github.com/settings/personal-access-tokens/new?" + new URLSearchParams({
+    name: "Playlist Studio (Handy)", description: "Freigaben aus der Playlist-App", target_name: S.repo.split("/")[0],
+    expires_in: "366", issues: "write", contents: "read",
+  });
+  return `<div class="hero"><img class="logo" src="icon.svg" alt=""><h1>Playlist Studio</h1>
+    <p>Wöchentliche Songvorschläge für deine Playlists prüfen, anhören und freigeben.</p></div>
+    <div class="card"><b>Einmalig verbinden</b>
+    <ol class="steps" style="margin-top:14px">
+      <li><a href="${esc(tokUrl)}" target="_blank" rel="noopener"><b>Zugangsschlüssel erstellen ${I.ext}</b></a><br>Bei <b>Repository access</b> „Only select repositories“ → <b>playlist-bot</b> wählen. Rechte: <b>Issues</b> Lesen & Schreiben, <b>Contents</b> nur Lesen.</li>
+      <li><b>Generate token</b>, Schlüssel kopieren und unten einfügen.</li>
+    </ol>
+    <label class="f" for="stok">Zugangsschlüssel</label><input id="stok" type="password" placeholder="github_pat_…" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <label class="f" for="srepo">Bot-Repo</label><input id="srepo" value="${esc(S.repo)}" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button class="btn pri" id="conn" style="width:100%;margin-top:16px">Verbinden</button>
+    <div class="err" id="cerr"></div>
+    <div class="note">Der Schlüssel bleibt nur auf diesem Gerät.</div></div>
+    <button class="btn" id="demo" style="width:100%">Erst mal Demo ansehen</button>`;
+}
+function bindSetup(){
+  $("#conn").onclick = async ev => {
+    const tok = $("#stok").value.trim(), repo = $("#srepo").value.trim();
+    if (!tok){ $("#cerr").textContent = "Bitte Zugangsschlüssel einfügen."; return; }
+    if (!/^[\w.-]+\/[\w.-]+$/.test(repo)){ $("#cerr").textContent = "Repo im Format Besitzer/Repo angeben."; return; }
+    ev.currentTarget.disabled = true; ev.currentTarget.innerHTML = '<span class="spin" style="border-top-color:#fff"></span>';
+    S.token = tok; S.repo = repo;
+    try{ await gh(""); LS.set("pb_token", tok); LS.set("pb_repo", repo); LS.set("pb_demo", false); render(); load(); }
+    catch(e){ S.token = ""; $("#cerr").textContent = e.message; ev.currentTarget.disabled = false; ev.currentTarget.textContent = "Verbinden"; }
+  };
+  $("#demo").onclick = () => { S.demo = true; LS.set("pb_demo", true); render(); load(); };
+}
+
+/* ============================================================ Demo data */
+function demoData(){
+  const mk = (n, key, name, size, target, tracks, artists, removals, created) => ({
+    number: n, key, title: `Vorschläge KW ${kw()}: ${name}`, url: "#", created, state: "open", size, target,
+    tracks: tracks.map((t, i) => ({ checked: false, name: t[0], artists: t[1], reason: t[2], score: t[3], uri: `spotify:track:demo${n}x${i}` })),
+    artists: artists.map((a, i) => ({ checked: false, name: a, id: `demoA${n}x${i}` })), removals,
+  });
+  const fri = new Date(); fri.setDate(fri.getDate() - ((fri.getDay() + 2) % 7)); fri.setHours(10, 0, 0, 0);
+  const iso = fri.toISOString();
+  return {
+    playlists: [
+      { key: "melodic", name: "Emotional Melodic House Therapy", account: "cloudya", target_size: "50", mode: "new", tags: ["melodic house", "progressive house", "organic house"] },
+      { key: "feelgood", name: "Feel Good | House", account: "nuro", target_size: "50", mode: "classics", tags: ["house", "disco house", "nu disco"] },
+      { key: "deep", name: "Deep | Underground", account: "nuro", target_size: "40", mode: "new", tags: ["techno", "melodic techno", "minimal"] },
+    ],
+    open: [
+      mk(12, "melodic", "Emotional Melodic House Therapy", 44, 50, [
+        ["Beispielsong Eins", "Künstler A", "Neuer Release (2026-11-21) von Künstler A", "0.82"],
+        ["Beispielsong Zwei", "Künstler B, Künstler C", "Neuer Release (2026-11-14) von Künstler B", "0.77"],
+        ["Beispielsong Drei", "Künstler D", "Neuer Release (2026-11-07) von Künstler D", "0.71"],
+        ["Beispielsong Vier", "Künstler E", "Neuer Release (2026-10-31) von Künstler E", "0.66"],
+      ], ["Künstler X", "Künstler Y", "Künstler Z"], [{ name: "Alter Song – Künstler Q", since: "2026-09-12" }], iso),
+      mk(13, "feelgood", "Feel Good | House", 24, 50, [
+        ["Demo Groove", "Künstler F", "Top-Track von Künstler F (Last.fm)", "0.74"],
+        ["Demo Disco", "Künstler G", "Neuer Release (2026-11-20) von Künstler G", "0.69"],
+      ], [], [], iso),
+    ],
+    closed: [
+      { number: 9, key: "deep", title: "Vorschläge KW 47: Deep | Underground", url: "#", created: iso, closed: new Date(fri - 6 * 864e5).toISOString(), state: "closed", reason: "completed", size: 12, target: 40, tracks: [], artists: [], removals: [] },
+      { number: 7, key: "melodic", title: "Vorschläge KW 47: Emotional Melodic House Therapy", url: "#", created: iso, closed: new Date(fri - 7 * 864e5).toISOString(), state: "closed", reason: "not_planned", size: 44, target: 50, tracks: [], artists: [], removals: [] },
+    ],
+    states: { melodic: { watch: { a: 1, b: 1, c: 1, d: 1, e: 1, f: 1, g: 1, h: 1, i: 1, j: 1, k: 1, l: 1 }, rejected: ["x", "y"], history: [] },
+              feelgood: { watch: { a: 1, b: 1 }, rejected: [], history: [] },
+              deep: { watch: { a: 1, b: 1, c: 1 }, rejected: [], history: [{ date: new Date(fri - 6 * 864e5).toISOString().slice(0, 10), issue: 9, added: ["1", "2", "3"], removed: [], rejected: ["4"] }] } },
+  };
+}
+
+/* ============================================================ Boot */
+render();
+if (S.token || S.demo) load();
+document.addEventListener("visibilitychange", () => { if (!document.hidden && S.loaded && (S.token || S.demo)) load(); });
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>

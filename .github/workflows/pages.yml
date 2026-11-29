@@ -21,7 +21,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Logo, Icons und Schrift bereitstellen
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
@@ -41,7 +41,7 @@ jobs:
           done
           ls -la _site _site/fonts
       - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
       - id: deployment

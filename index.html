@@ -5,36 +5,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src https://api.github.com https://open.spotify.com; frame-src https://open.spotify.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#0d0f14">
+<meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Playlists">
-<title>Playlist Studio</title>
+<meta name="apple-mobile-web-app-title" content="Playlist Central">
+<title>ConsciousDive Playlist Central</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
 :root{
-  --bg:#0d0f14; --bg2:#13161d; --card:#181c25; --card2:#1f2430; --line:#2a303d;
-  --tx:#eef1f6; --tx2:#a3abba; --tx3:#6b7385;
-  --ok:#3ddc97; --ok-bg:rgba(61,220,151,.14); --no:#ff6b6b; --no-bg:rgba(255,107,107,.14);
-  --ac:#8b7bff; --ac2:#b3a8ff; --warn:#ffb648;
-  --melodic:#a78bfa; --feelgood:#fbbf24; --deep:#22d3ee;
-  --r:18px; --sh:0 8px 30px rgba(0,0,0,.35);
+  /* ConsciousDive Brand: Schwarz/Silber, Montserrat, Verlauf Cyan → Blau → Violett, kantige Formen */
+  --bg:#000000; --bg2:#0B0B0D; --card:#0B0B0D; --card2:#141418; --line:#2A2A30;
+  --tx:#E8E8EA; --tx2:#A6A6AB; --tx3:#6E6E74;
+  --cy:#22E6FF; --bl:#3D6BFF; --vi:#A650FF; --ink:#050616;
+  --grad:linear-gradient(100deg,#22E6FF 0%,#3D6BFF 52%,#A650FF 100%);
+  --ok:#22E6FF; --ok-bg:rgba(34,230,255,.12); --no:#FF4D6D; --no-bg:rgba(255,77,109,.12);
+  --ac:#3D6BFF; --ac2:#22E6FF; --warn:#A650FF;
+  --melodic:#A650FF; --feelgood:#22E6FF; --deep:#3D6BFF;
+  --r:0px; --sh:none;
   --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
   color-scheme:dark;
 }
-@media (prefers-color-scheme: light){
-  :root:not([data-theme="dark"]){
-    --bg:#f4f5f8; --bg2:#eceef3; --card:#ffffff; --card2:#f3f4f8; --line:#e1e4eb;
-    --tx:#141821; --tx2:#4f5767; --tx3:#8a91a0; --sh:0 6px 24px rgba(20,24,33,.08);
-    --ok:#119d66; --ok-bg:rgba(17,157,102,.12); --no:#e04848; --no-bg:rgba(224,72,72,.1);
-    --ac:#6d5dfc; --ac2:#5546e0; --melodic:#7c5cf0; --feelgood:#d99100; --deep:#0891b2;
-    color-scheme:light;
-  }
-}
-:root[data-theme="dark"]{color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--tx)}
 body{font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,sans-serif;min-height:100dvh;overscroll-behavior-y:none}
@@ -147,6 +140,54 @@ label.f{display:block;font-size:13px;font-weight:600;color:var(--tx2);margin:14p
 .hint{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--tx2);background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:10px 12px;margin-bottom:14px}
 .hint svg{width:18px;height:18px;flex:none}
 @media (min-width:700px){.app{padding-top:28px}}
+
+/* ---------- ConsciousDive Brand-Overrides ---------- */
+@font-face{font-family:Montserrat;font-weight:400;font-display:swap;src:url(fonts/montserrat-400.woff2) format("woff2")}
+@font-face{font-family:Montserrat;font-weight:500;font-display:swap;src:url(fonts/montserrat-500.woff2) format("woff2")}
+@font-face{font-family:Montserrat;font-weight:600;font-display:swap;src:url(fonts/montserrat-600.woff2) format("woff2")}
+@font-face{font-family:Montserrat;font-weight:700;font-display:swap;src:url(fonts/montserrat-700.woff2) format("woff2")}
+body{font-family:Montserrat,system-ui,-apple-system,"Segoe UI",sans-serif;background:#000 radial-gradient(120% 60% at 50% -10%,rgba(61,107,255,.16),transparent 60%) no-repeat;background-attachment:fixed}
+input,.iconbtn,.stat,.card,.dot,.bar,.track,.tin,.cover,.act,.player,.chip,.btn,.sheet,.toast,.skel,.embed,.hint,.pill,.steps li::before,.tab .badge{border-radius:0}
+.card{background:rgba(11,11,13,.72);border-color:var(--line);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.top h1,.hero h1{font-weight:600;letter-spacing:.03em}
+.brandbar{display:flex;align-items:center;gap:10px;margin:4px 0 14px}
+.brandbar img{height:30px;width:auto}
+.brandbar span{font-size:11px;font-weight:600;letter-spacing:.3em;text-transform:uppercase;color:var(--tx)}
+.eyebrow{display:flex;align-items:center;gap:10px;font-size:11px;font-weight:600;letter-spacing:.3em;text-transform:uppercase;color:var(--tx2);margin-bottom:6px}
+.eyebrow::before{content:"";width:22px;height:1px;background:var(--grad)}
+.sec{font-size:11px;letter-spacing:.3em;color:var(--tx2);font-weight:600}
+.sec::before{content:"";display:inline-block;width:18px;height:1px;background:var(--grad);vertical-align:middle;margin-right:10px}
+.btn{font-size:14px;letter-spacing:.04em;background:rgba(11,11,13,.6);border:1px solid rgba(34,230,255,.55);color:#fff}
+.btn.pri{background:var(--grad);border:0;color:var(--ink);box-shadow:0 10px 36px -10px rgba(61,107,255,.85),0 0 28px -8px rgba(34,230,255,.75)}
+.btn.pri .spin{border-color:rgba(5,6,22,.25);border-top-color:var(--ink)!important}
+.dot{background:transparent;border:1px solid var(--c,var(--ac));color:var(--c,var(--ac));font-weight:600;letter-spacing:.05em}
+.plcard::before{width:2px}
+.pill{font-size:10px;letter-spacing:.16em;text-transform:uppercase;padding:5px 9px}
+.pill.ac{background:rgba(61,107,255,.16);color:#8FA6FF} .pill.warn{background:rgba(166,80,255,.14);color:#C79BFF}
+.stat b{font-weight:600}
+.stat span{text-transform:uppercase;letter-spacing:.12em;font-size:10px}
+.act.yes.on{background:var(--cy);border-color:var(--cy);color:var(--ink)}
+.act.nope.on{background:var(--no);border-color:var(--no);color:#1a0006}
+.track.ok .tin{border-color:var(--cy);background:linear-gradient(90deg,rgba(34,230,255,.10),rgba(61,107,255,.06)),var(--card)}
+.chip.on{background:rgba(34,230,255,.1);border-color:var(--cy);color:var(--cy)}
+.tabs{background:rgba(0,0,0,.82);border-top:1px solid var(--line)}
+.tab{letter-spacing:.08em;text-transform:uppercase;font-size:9.5px}
+.tab.on{color:#fff}
+.tab.on::after{content:"";position:absolute;top:0;left:30%;right:30%;height:2px;background:var(--grad)}
+.tab .badge{background:var(--grad);color:var(--ink);font-weight:700}
+.toast{background:#E8E8EA;color:#050616}
+.spin{border-top-color:var(--cy)}
+.hero{text-align:center;padding-top:34px}
+.hero .logo{width:150px;height:auto;margin:0 auto 22px;display:block}
+.hero h1{font-size:26px}
+.hero h1 b{display:block;font-size:12px;letter-spacing:.34em;font-weight:600;color:var(--tx2);text-transform:uppercase;margin-bottom:10px}
+.steps li::before{background:transparent;border:1px solid rgba(34,230,255,.55)}
+input:focus{border-color:var(--cy)}
+a{color:var(--cy)}
+.plcard,.plcard .pltitle{color:var(--tx)}
+.cover:not([style*="url"]){background:linear-gradient(135deg,#141418,#0B0B0D)}
+.back + .brandbar{display:none}
+.dock .btn:not(.pri){background:#000}
 </style>
 </head>
 <body>
@@ -376,7 +417,8 @@ document.addEventListener("click", e => {
 /* ============================================================ Views */
 function plOf(key){ return S.playlists.find(p => p.key === key) || { key, name: key }; }
 function header(title, sub, right = ""){
-  return `<div class="top"><div><h1>${title}</h1>${sub ? `<div class="sub">${sub}</div>` : ""}</div>${right}</div>`;
+  return `<div class="brandbar"><img src="logo.png" alt="Conscious Dive Music"><span>Playlist Central</span></div>
+    <div class="top"><div><h1>${title}</h1>${sub ? `<div class="sub">${sub}</div>` : ""}</div>${right}</div>`;
 }
 const refreshBtn = () => `<button class="iconbtn" data-act="reload" aria-label="Aktualisieren">${S.loading ? '<span class="spin"></span>' : I.refresh}</button>`;
 
@@ -456,7 +498,7 @@ function bindReview(n){
     const s = decStats(iss);
     $("#dock").innerHTML = `<div class="dock"><div class="in">
       ${s.open && !busy ? `<button class="btn" id="rejRest" style="flex:.8">Rest ablehnen</button>` : ""}
-      <button class="btn pri" id="approve" ${busy ? "disabled" : ""}>${busy ? '<span class="spin" style="border-top-color:#fff"></span> Bot arbeitet …' : `${I.send} Freigeben (${s.yes})`}</button></div></div>`;
+      <button class="btn pri" id="approve" ${busy ? "disabled" : ""}>${busy ? '<span class="spin"></span> Bot arbeitet …' : `${I.send} Freigeben (${s.yes})`}</button></div></div>`;
     const rr = $("#rejRest"); if (rr) rr.onclick = () => {
       const d = getDec(iss); iss.tracks.forEach(t => { if (d.t[t.uri] === undefined) d.t[t.uri] = false; }); saveDec(n, d); rerender();
     };
@@ -519,7 +561,7 @@ function confirmApprove(iss){
   sc.onclick = e => { if (e.target === sc) sc.remove(); };
   sc.querySelector("#cx").onclick = () => sc.remove();
   sc.querySelector("#go").onclick = async ev => {
-    ev.currentTarget.disabled = true; ev.currentTarget.innerHTML = '<span class="spin" style="border-top-color:#fff"></span> Sende …';
+    ev.currentTarget.disabled = true; ev.currentTarget.innerHTML = '<span class="spin"></span> Sende …';
     try{ await approve(iss); sc.remove(); }
     catch(e){ sc.remove(); toast(e.message || "Fehler beim Freigeben", 4000); }
   };
@@ -622,7 +664,7 @@ function viewSettings(){
     <button class="btn sm" id="logout" style="color:var(--no)">Abmelden</button></div></div>`;
   h += `<div class="card"><b>Notfall</b><div class="meta" style="margin-top:6px">Letzte Freigabe rückgängig machen: auf GitHub unter Actions → Rollback.</div>
     <div style="margin-top:12px"><a class="btn sm" href="https://github.com/${esc(S.repo)}/actions" target="_blank" rel="noopener">Actions öffnen ${I.ext}</a></div></div>`;
-  h += `<div class="note" style="text-align:center">Playlist Studio · Gin N Soda</div>`;
+  h += `<div class="note" style="text-align:center">ConsciousDive Playlist Central · Gin N Soda</div>`;
   return h;
 }
 function bindSettings(){
@@ -639,10 +681,10 @@ function bindSettings(){
 
 function viewSetup(){
   const tokUrl = "https://github.com/settings/personal-access-tokens/new?" + new URLSearchParams({
-    name: "Playlist Studio (Handy)", description: "Freigaben aus der Playlist-App", target_name: S.repo.split("/")[0],
+    name: "ConsciousDive Playlist Central", description: "Freigaben aus der Playlist-App", target_name: S.repo.split("/")[0],
     expires_in: "366", issues: "write", contents: "read",
   });
-  return `<div class="hero"><img class="logo" src="icon.svg" alt=""><h1>Playlist Studio</h1>
+  return `<div class="hero"><img class="logo" src="logo.png" alt="Conscious Dive Music"><h1><b>ConsciousDive</b>Playlist Central</h1>
     <p>Wöchentliche Songvorschläge für deine Playlists prüfen, anhören und freigeben.</p></div>
     <div class="card"><b>Einmalig verbinden</b>
     <ol class="steps" style="margin-top:14px">
@@ -661,7 +703,7 @@ function bindSetup(){
     const tok = $("#stok").value.trim(), repo = $("#srepo").value.trim();
     if (!tok){ $("#cerr").textContent = "Bitte Zugangsschlüssel einfügen."; return; }
     if (!/^[\w.-]+\/[\w.-]+$/.test(repo)){ $("#cerr").textContent = "Repo im Format Besitzer/Repo angeben."; return; }
-    ev.currentTarget.disabled = true; ev.currentTarget.innerHTML = '<span class="spin" style="border-top-color:#fff"></span>';
+    ev.currentTarget.disabled = true; ev.currentTarget.innerHTML = '<span class="spin"></span>';
     S.token = tok; S.repo = repo;
     try{ await gh(""); LS.set("pb_token", tok); LS.set("pb_repo", repo); LS.set("pb_demo", false); render(); load(); }
     catch(e){ S.token = ""; $("#cerr").textContent = e.message; ev.currentTarget.disabled = false; ev.currentTarget.textContent = "Verbinden"; }
